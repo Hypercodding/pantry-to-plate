@@ -39,7 +39,7 @@ def call_gemini(parts, want_json=False):
     if not ai_enabled():
         raise AiUnavailableError("No GEMINI_API_KEY set")
 
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     body = {
         "contents": [{"role": "user", "parts": parts}],
