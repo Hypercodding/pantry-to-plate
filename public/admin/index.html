@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin dashboard · Pantry to Plate</title>
+<link rel="icon" href="/img/wizard-face.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<script src="/js/app.js"></script>
+<script src="/js/admin.js"></script>
+<script>
+// Admin dashboard: numbers, all recipes, and words users typed that we didn't know
+const main = adminShell('dash');
+
+async function load() {
+  const [stats, recipes, words] = await Promise.all([
+    api('/api/admin/stats'), api('/api/admin/recipes'), api('/api/admin/unknown-words')
+  ]);
+
+  const stat = (label, value, bg) => `<div class="card stat"><span class="muted" style="font-weight:800;font-size:14px">${label}</span><b>${value}</b><span style="height:6px;border-radius:9px;background:${bg}"></span></div>`;
+
+  main.innerHTML = `
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div class="page-title"><span class="script">salaam, ${esc(Auth.user().name)}</span><h1 style="font-size:38px">Dashboard</h1></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-outline" href="/admin/ingredients.html">+ Ingredient</a><a class="btn btn-primary" href="/admin/recipe.html">+ Add recipe</a></div>
+  </div>
+  <div class="row" style="gap:18px">
+    ${stat('Recipes', stats.recipes, 'var(--tint-gold)')}${stat('Ingredients', stats.ingredients, 'var(--tint-teal)')}
+    ${stat('Synonyms', stats.synonyms, 'var(--tint-blue)')}${stat('Users', stats.users, 'var(--tint-lilac)')}
+  </div>
+  <div class="row" style="align-items:flex-start">
+    <section class="card grow" style="padding:22px">
+      <h2 style="font-size:22px;margin-bottom:12px">All recipes</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Recipe</th><th>Ingredients</th><th>Total points</th><th>Rating</th><th>Shown to users</th><th style="text-align:right">Actions</th></tr></thead>
+        <tbody>${recipes.map(r => `<tr>
+          <td style="font-weight:800">${esc(r.name)}</td><td>${r.ingredientCount}</td>
+          <td><span class="tag tag-ai">${r.totalPoints} pts</span></td>
+          <td>${r.averageRating ? '★ ' + r.averageRating : '–'}</td>
+          <td><label style="display:inline-flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-publish="${r.id}" ${r.isPublished ? 'checked' : ''}> ${r.isPublished ? 'Live' : 'Hidden'}</label></td>
+          <td style="text-align:right;white-space:nowrap"><a class="icon-btn" style="background:#F3F3FB;color:#3A3F6B" href="/admin/recipe.html?id=${r.id}" aria-label="Edit ${esc(r.name)}">${ICONS.pencil}</a>
+            <button class="icon-btn" data-delete="${r.id}" data-name="${esc(r.name)}" aria-label="Delete ${esc(r.name)}">${ICONS.trash}</button></td></tr>`).join('')}</tbody>
+      </table></div>
+    </section>
+    <section class="card side" style="border:2px solid var(--gold);display:flex;flex-direction:column;gap:12px;padding:22px">
+      <h2 style="font-size:20px">✦ Words we didn't know</h2>
+      <p class="muted" style="font-size:14px">Users typed these but nothing matched. Add them as an ingredient or a synonym.</p>
+      ${words.length ? words.map(w => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#FFF8E4;border-radius:16px">
+          <span><b>"${esc(w.word)}"</b> <small class="muted">×${w.timesSeen}</small></span>
+          <span style="display:flex;gap:6px"><a class="btn btn-outline btn-sm" href="/admin/ingredients.html?word=${encodeURIComponent(w.word)}">Add</a>
+          <button class="btn btn-ghost btn-sm" data-ignore="${esc(w.word)}">Ignore</button></span></div>`).join('')
+        : '<p class="muted" style="font-size:14px">Nothing new. Every word matched!</p>'}
+    </section>
+  </div>`;
+}
+
+if (main) {
+  load().catch(err => { main.innerHTML = `<p class="error-text">${esc(err.message)}</p>`; });
+
+  main.addEventListener('change', async e => {
+    const box = e.target.closest('[data-publish]');
+    if (!box) return;
+    await api(`/api/admin/recipes/${box.dataset.publish}/publish`, { method: 'PATCH', body: { isPublished: box.checked } });
+    toast(box.checked ? 'Recipe is live' : 'Recipe hidden from users');
+    load();
+  });
+
+  main.addEventListener('click', async e => {
+    const del = e.target.closest('[data-delete]');
+    const ignore = e.target.closest('[data-ignore]');
+    try {
+      if (del && confirm(`Delete "${del.dataset.name}" for good? (Tip: hiding keeps the cooking history.)`)) {
+        await api('/api/admin/recipes/' + del.dataset.delete, { method: 'DELETE' });
+        toast('Recipe deleted');
+        load();
+      }
+      if (ignore) {
+        await api('/api/admin/unknown-words/' + encodeURIComponent(ignore.dataset.ignore), { method: 'PATCH', body: { status: 'ignored' } });
+        load();
+      }
+    } catch (err) { toast(err.message, true); }
+  });
+}
+</script>
+</body>
+</html>

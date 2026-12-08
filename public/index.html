@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pantry to Plate · Recipes from what you already have</title>
+<link rel="icon" href="/img/wizard-face.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-text">
+      <span class="kicker">✦ AI recipe finder for home &amp; hostel kitchens</span>
+      <h1>Tell us what's in your kitchen. We'll make the <span class="script">magic</span>.</h1>
+      <p class="muted" style="font-size:19px;max-width:520px">Snap your fridge or just type "2 anday, thore chawal, aadha pyaaz". Pantry to Plate finds recipes you can cook right now, and tells you the one thing to buy for even more.</p>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <a class="btn btn-primary" href="/add.html" id="cta-photo"></a>
+        <a class="btn btn-outline" href="/add.html"></a>
+      </div>
+      <p class="muted" style="font-weight:700;font-size:14px">✓ No sign up needed to try &nbsp; ✓ Works with Urdu &amp; English names</p>
+    </div>
+    <div class="hero-art">
+      <div class="ring"></div>
+      <img class="float" src="/img/wizard-logo.png" alt="Wizard chef turning fridge ingredients into a bowl of fried rice">
+      <span class="chip float-chip" style="top:30px;left:4%;transform:rotate(-6deg);border-color:var(--gold)">2 anday</span>
+      <span class="chip float-chip" style="top:140px;right:0;transform:rotate(5deg)">thore chawal</span>
+      <span class="chip float-chip" style="bottom:100px;left:0;transform:rotate(4deg);border-color:#8FD6CC">aadha pyaaz</span>
+    </div>
+  </section>
+
+  <section style="padding:40px 0;display:flex;flex-direction:column;gap:32px">
+    <div style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center">
+      <span class="script">three tiny steps</span>
+      <h2 style="font-size:40px">How the magic works</h2>
+      <p class="muted" style="max-width:560px">AI understands what you have. Our own algorithm decides what you can cook, and in which order.</p>
+    </div>
+    <div class="steps3">
+      <div class="card"><div class="icon-tile" style="background:var(--tint-blue);color:var(--navy)" data-icon="camera"></div>
+        <h3 style="font-size:22px">1. Tell us what you have</h3><p class="muted">Upload a fridge photo or type your items in any style. Our AI turns it into a clean list.</p><span class="tag tag-ai" style="align-self:flex-start">AI</span></div>
+      <div class="card"><div class="icon-tile" style="background:var(--tint-gold);color:var(--gold-text)" data-icon="sparkle"></div>
+        <h3 style="font-size:22px">2. We score every recipe</h3><p class="muted">Each recipe gets a fair score from your ingredients. Best matches come first.</p><span class="tag tag-db" style="align-self:flex-start">DATABASE + ALGORITHM</span></div>
+      <div class="card"><div class="icon-tile" style="background:var(--tint-teal);color:var(--teal)" data-icon="bowl"></div>
+        <h3 style="font-size:22px">3. Cook with a little help</h3><p class="muted">Missing soy sauce? Ask the Kitchen Wizard for an easy swap and simple steps.</p><span class="tag tag-ai" style="align-self:flex-start">AI</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="display:flex;flex-wrap:wrap;gap:40px;border-radius:32px;padding:44px;margin:24px 0">
+    <div style="flex:1 1 380px;display:flex;flex-direction:column;gap:16px">
+      <span class="script">fair &amp; simple</span>
+      <h2 style="font-size:36px">Missing salt is small.<br>Missing chicken is big.</h2>
+      <p class="muted">Every ingredient carries points by how important it is. Your score is the share of those points you already have.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <span class="chip" style="border-style:solid;border-color:var(--navy)"><b>3 pts</b> Main · anda, chawal</span>
+        <span class="chip" style="border-style:solid;border-color:var(--teal)"><b>2 pts</b> Helper · pyaaz, tamatar</span>
+        <span class="chip" style="border-style:solid;border-color:var(--gold-dark)"><b>1 pt</b> Small · namak, tel</span>
+      </div>
+      <div style="background:#F4F3FE;border-radius:18px;padding:16px 20px;font-weight:800;color:var(--navy)">Score = (points you have ÷ total recipe points) × 100</div>
+    </div>
+    <div style="flex:1 1 380px;display:flex;flex-direction:column;gap:20px;justify-content:center">
+      <div><div style="display:flex;justify-content:space-between;font-weight:800"><span>Egg Fried Rice</span><span style="color:var(--teal)">100%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--teal-bright)"></div></div><small class="muted" style="font-weight:700">10 of 10 points · Abhi Banayein</small></div>
+      <div><div style="display:flex;justify-content:space-between;font-weight:800"><span>Omelette</span><span style="color:#9A6B00">75%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:75%;background:var(--gold)"></div></div><small class="muted" style="font-weight:700">6 of 8 points · Bas Thora Sa Baqi</small></div>
+      <div><div style="display:flex;justify-content:space-between;font-weight:800"><span>Chicken Biryani</span><span>45%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:45%;background:#A9AEDB"></div></div><small class="muted" style="font-weight:700">5 of 11 points · Kuch Cheezein Chahiye</small></div>
+    </div>
+  </section>
+
+  <section style="padding:24px 0 72px">
+    <div class="cta-band">
+      <div><span class="script" style="color:var(--gold)">aaj kya pakayein?</span><h2>Hungry? Let's see what you can cook.</h2></div>
+      <a class="btn btn-gold" href="/add.html" id="cta-open">Open my pantry</a>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="/js/app.js"></script>
+<script>
+  renderHeader('home');
+  renderFooter();
+  document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = ICONS[el.dataset.icon]; });
+  document.querySelector('#cta-photo').innerHTML = ICONS.camera + ' Snap your fridge';
+  document.querySelectorAll('.hero-text .btn-outline')[0].innerHTML = ICONS.pencil + ' Type ingredients';
+  document.querySelector('#cta-open').innerHTML += ' ' + ICONS.arrow;
+</script>
+</body>
+</html>
