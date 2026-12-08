@@ -84,11 +84,13 @@ The app still works: typed ingredients are split and matched without AI, and the
 pantry-to-plate/
 ├── main.py              FastAPI app: routes, error handling, serves the website
 ├── setup_db.py          creates the 5 collections, validation rules, indexes
-├── seed.py              sample data: 2 users, 20 ingredients, 13 recipes
+├── seed.py              fresh start: 2 users + everything in app/data.py
+├── load_data.py         adds new items from app/data.py to a live database (no deletes)
 ├── demo_server.py       runs the app with a fake in-memory MongoDB (no install)
 ├── requirements.txt
 ├── .env.example         copy to .env and fill in
 ├── app/
+│   ├── data.py          64 Pakistani ingredients (+ Urdu names) and 85 recipes
 │   ├── algorithm.py     OUR ALGORITHM: clean words, score, group, greedy tip
 │   ├── ai.py            Gemini: read photo/text, Kitchen Wizard answers
 │   ├── auth.py          bcrypt passwords, JWT login tokens, admin check
@@ -168,7 +170,7 @@ Database `pantry_to_plate`, 5 collections (the full design is in the separate Mo
 ```bash
 pytest
 ```
-19 tests: the algorithm (scores from the proposal, groups, greedy tip) and every API route (sign up, matching, search, favourites, cooking history, admin). They use mongomock, so no MongoDB server is needed. Note: mongomock does not check MongoDB's `$jsonSchema` rules; a real MongoDB does.
+22 tests: the algorithm (scores from the proposal, groups, greedy tip) and every API route (sign up, matching, search, favourites, cooking history, admin). They use mongomock, so no MongoDB server is needed. Note: mongomock does not check MongoDB's `$jsonSchema` rules; a real MongoDB does.
 
 ## 8. Hosting on Railway
 
@@ -176,7 +178,9 @@ The app runs on [Railway](https://railway.com) with two services in one project:
 - **MongoDB** (Railway's Mongo database)
 - **pantry-to-plate** (this repo; deploys automatically on every push to `main`)
 
-`railway.json` tells Railway how to start the app: it runs `setup_db.py`, then `seed.py --if-empty` (adds sample data only the first time), then starts uvicorn.
+`railway.json` tells Railway how to start the app: it runs `setup_db.py`, then `seed.py --if-empty` (fills an empty database), then `load_data.py` (adds any new ingredients/recipes from `app/data.py` without deleting anything), then starts uvicorn.
+
+**Adding recipes in bulk:** add them to `app/data.py` and push. On the next deploy, `load_data.py` inserts only the new ones. Recipes edited in the admin panel are never overwritten.
 
 Variables on the app service:
 

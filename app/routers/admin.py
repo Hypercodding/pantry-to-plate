@@ -15,7 +15,7 @@ from ..errors import ApiError
 # Every route in this file needs an admin
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 
-CATEGORIES = ["grain", "protein", "vegetable", "dairy", "spice", "oil", "other"]
+CATEGORIES = ["grain", "protein", "vegetable", "dairy", "spice", "oil", "fruit", "other"]
 MEAL_TYPES = ["breakfast", "lunch", "dinner", "snack"]
 
 

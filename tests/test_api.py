@@ -6,7 +6,9 @@ import mongomock
 import pytest
 from fastapi.testclient import TestClient
 
+import load_data
 import seed
+from app.data import INGREDIENTS, RECIPES
 from app import db as db_module
 from main import app
 
@@ -124,7 +126,7 @@ def test_normal_user_is_not_admin(client):
 def test_admin_ingredient_synonym_and_recipe_flow(client):
     headers = login(client, "admin@pantrytoplate.test", "admin12345")
     stats = client.get("/api/admin/stats", headers=headers).json()
-    assert stats["recipes"] == 13 and stats["ingredients"] == 20
+    assert stats["recipes"] == len(RECIPES) and stats["ingredients"] == len(INGREDIENTS)
 
     # A user types "saunf", admin adds fennel with that synonym
     ids_for(client, ["saunf"])
@@ -162,3 +164,28 @@ def test_admin_ingredient_synonym_and_recipe_flow(client):
     assert client.get("/api/recipes/saunf-anda").status_code == 404
     assert client.delete(f"/api/admin/recipes/{new_id}", headers=headers).status_code == 200
     assert client.delete(f"/api/admin/ingredients/{fennel_id}", headers=headers).status_code == 200
+
+
+def test_load_data_adds_new_items_and_keeps_old_ones(client):
+    db = db_module.get_db()
+    # Pretend the live database is older: remove one recipe and one ingredient's synonym,
+    # and let the admin edit a recipe by hand
+    db.recipes.delete_one({"slug": "fruit-chaat"})
+    db.ingredients.update_one({"name": "egg"}, {"$pull": {"synonyms": "ande"}})
+    db.recipes.update_one({"slug": "omelette"}, {"$set": {"description": "Admin's own words"}})
+    db.unknownWords.insert_one({"word": "kheera", "timesSeen": 3, "status": "new"})
+
+    load_data.load(db)
+    load_data.load(db)  # running twice must not create duplicates
+
+    assert db.recipes.count_documents({"slug": "fruit-chaat"}) == 1
+    assert db.recipes.count_documents({}) == len(RECIPES)
+    assert "ande" in db.ingredients.find_one({"name": "egg"})["synonyms"]
+    assert db.recipes.find_one({"slug": "omelette"})["description"] == "Admin's own words"
+    assert db.unknownWords.find_one({"word": "kheera"})["status"] == "added"
+
+
+def test_photo_words_from_screenshot_now_match(client):
+    words = ["lemon", "yogurt", "cucumber", "strawberry", "grape", "bell pepper", "carrot", "pear", "apple"]
+    data = ids_for(client, words)
+    assert data["unknown"] == []

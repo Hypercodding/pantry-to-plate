@@ -5,7 +5,7 @@ const newWord = new URLSearchParams(location.search).get('word') || '';  // from
 let ingredients = [];
 let selectedId = null;
 
-const CATEGORIES = ['grain', 'protein', 'vegetable', 'dairy', 'spice', 'oil', 'other'];
+const CATEGORIES = ['grain', 'protein', 'vegetable', 'dairy', 'spice', 'oil', 'fruit', 'other'];
 
 function draw() {
   const sel = ingredients.find(i => i._id === selectedId) || ingredients[0];

@@ -58,3 +58,23 @@ def test_greedy_tip_picks_item_that_completes_most_recipes():
 def test_no_tip_when_nothing_is_one_item_away():
     scored, _ = group_results([EGG_FRIED_RICE, BIRYANI], ALI_HAS)
     assert shopping_tip(scored) is None
+
+
+def test_data_file_is_consistent():
+    """Every recipe ingredient exists, points are 3/2/1, and no word means two ingredients."""
+    from app.data import INGREDIENTS, RECIPES
+    names = {i[0] for i in INGREDIENTS}
+    seen = {}
+    for name, _, _, _, synonyms in INGREDIENTS:
+        for word in [name] + synonyms:
+            assert word not in seen, f"'{word}' used by both {seen.get(word)} and {name}"
+            seen[word] = name
+    slugs = set()
+    for name, minutes, meal, _, items, steps in RECIPES:
+        assert slugify(name) not in slugs, name
+        slugs.add(slugify(name))
+        assert minutes > 0 and steps and meal in ("breakfast", "lunch", "dinner", "snack")
+        for item in items:
+            assert item[0] in names, f"{name}: unknown ingredient {item[0]}"
+            assert item[1] in (1, 2, 3)
+        assert calc_total_points([{"points": i[1], "isOptional": len(i) > 2} for i in items]) > 0

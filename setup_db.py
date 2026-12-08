@@ -27,7 +27,7 @@ VALIDATORS = {
             "name": {"bsonType": "string"},
             "displayName": {"bsonType": "string"},
             "urduName": {"bsonType": "string"},
-            "category": {"enum": ["grain", "protein", "vegetable", "dairy", "spice", "oil", "other"]},
+            "category": {"enum": ["grain", "protein", "vegetable", "dairy", "spice", "oil", "fruit", "other"]},
             "synonyms": {"bsonType": "array", "items": {"bsonType": "string"}},
             "isActive": {"bsonType": "bool"},
             "createdAt": {"bsonType": "date"},
