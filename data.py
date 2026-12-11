@@ -1,9 +1,11 @@
 # data.py
 # All the ingredients and recipes the app starts with (Pakistani home cooking).
-# Used by seed.py (fresh database) and load_data.py (adds new items to a live database).
+# setup_db.py puts them into MongoDB.
 #
 # Points: 3 = main (the dish can't exist without it), 2 = helper, 1 = small (salt, oil, spices).
 # A 4th value True marks an optional item (not counted in the score).
+
+CATEGORIES = ["grain", "protein", "vegetable", "fruit", "dairy", "spice", "oil", "other"]
 
 # (name, displayName, urduName, category, synonyms)
 INGREDIENTS = [

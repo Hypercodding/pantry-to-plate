@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero">
+  <img src="/static/img/wizard-logo.png" alt="Wizard chef">
+  <div>
+    <h1>What's in your kitchen?</h1>
+    <p>Type what you have or upload a fridge photo. We'll show the recipes you can cook right now.</p>
+  </div>
+</div>
+
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<form class="card" action="/find" method="post" enctype="multipart/form-data">
+  <label for="text">Type your ingredients</label>
+  <textarea id="text" name="text" rows="3" placeholder="e.g. 2 anday, thore chawal, aadha pyaaz, tel aur namak">{{ text or "" }}</textarea>
+  <p class="note">Urdu or English, separated by commas.</p>
+
+  <label for="photo">Or upload a fridge photo</label>
+  <input id="photo" type="file" name="photo" accept="image/*">
+
+  <p><button class="button gold" type="submit">Find recipes</button></p>
+</form>
+
+<div class="card">
+  <h2>How it works</h2>
+  <ol>
+    <li><b>AI</b> reads your photo or text and makes a clean list.</li>
+    <li>You <b>confirm</b> the list.</li>
+    <li>Our <b>algorithm</b> scores every recipe: main items = 3 points, helpers = 2, small items = 1.</li>
+  </ol>
+</div>
+
+{% endblock %}

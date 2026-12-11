@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pantry to Plate</title>
+  <link rel="icon" href="/static/img/wizard-face.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a class="logo" href="/"><img src="/static/img/wizard-face.png" alt=""> Pantry to Plate</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/favourites">My Favourites</a>
+        {% if user and user.role == "admin" %}<a href="/admin">Admin</a>{% endif %}
+        {% if user %}
+          <span>Hi {{ user.name }}</span> <a href="/logout">Log out</a>
+        {% else %}
+          <a href="/login">Log in</a> <a href="/signup">Sign up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,8 +1,8 @@
 {
   "$schema": "https://railway.com/railway.schema.json",
   "deploy": {
-    "startCommand": "python setup_db.py && python seed.py --if-empty && python load_data.py && uvicorn main:app --host 0.0.0.0 --port $PORT",
-    "healthcheckPath": "/api/health",
+    "startCommand": "python setup_db.py && uvicorn main:app --host 0.0.0.0 --port $PORT",
+    "healthcheckPath": "/",
     "healthcheckTimeout": 120,
     "restartPolicyType": "ON_FAILURE"
   }

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Is this right?</h1>
+<p>Untick anything wrong, then show recipes.</p>
+
+<form class="card" action="/results" method="get">
+  <ul class="checklist">
+    {% for m in matched %}
+    <li>
+      <label style="display:inline; font-weight:normal">
+        <input type="checkbox" name="ids" value="{{ m.ingredient._id }}" checked style="width:auto">
+        <b>{{ m.ingredient.displayName }}</b>
+        {% if m.word != m.ingredient.name %}<span class="note">(you wrote "{{ m.word }}")</span>{% endif %}
+      </label>
+    </li>
+    {% endfor %}
+  </ul>
+
+  {% if unknown %}
+  <p class="note">Not in our list yet (ignored): {{ unknown | join(", ") }}</p>
+  {% endif %}
+
+  {% if matched %}
+    <button class="button gold" type="submit">Show recipes</button>
+  {% else %}
+    <p class="error">None of these are in our ingredient list. Please try other words.</p>
+  {% endif %}
+  <a class="button light" href="/">Back</a>
+</form>
+
+{% endblock %}

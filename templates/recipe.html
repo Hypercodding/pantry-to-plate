@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if query %}<p><a href="/results?{{ query }}">&larr; Back to results</a></p>{% endif %}
+
+<div class="card">
+  {% if recipe.imageUrl %}<img src="{{ recipe.imageUrl }}" alt="{{ recipe.name }}" style="max-width:100%; border-radius:10px">{% endif %}
+  <h1>{{ recipe.name }}</h1>
+  <p>{{ recipe.description }}</p>
+  <p class="note">{{ recipe.timeMinutes }} minutes · {{ recipe.mealType }} · {{ recipe.totalPoints }} points</p>
+
+  <form action="/favourite/{{ recipe.slug }}" method="post">
+    <input type="hidden" name="back" value="/recipe/{{ recipe.slug }}?{{ query }}">
+    <button class="button {% if is_favourite %}light{% else %}gold{% endif %}" type="submit">
+      {% if is_favourite %}♥ Saved - remove from favourites{% else %}♡ Save to favourites{% endif %}
+    </button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Ingredients</h2>
+  <ul class="checklist">
+    {% for i in recipe.ingredients %}
+    <li>
+      {% if have_ids %}
+        {% if (i.ingredientId | string) in have_ids %}<span class="have">✓</span>{% else %}<span class="need">✗</span>{% endif %}
+      {% endif %}
+      {{ i.name }}
+      <span class="note">· {{ i.points }} point{% if i.points > 1 %}s{% endif %}{% if i.isOptional %} · optional{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="card">
+  <h2>How to make it</h2>
+  <ol>
+    {% for step in recipe.steps %}<li>{{ step }}</li>{% endfor %}
+  </ol>
+</div>
+
+{% endblock %}

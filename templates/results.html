@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>You can cook these</h1>
+<p class="note">
+  Using: {% for i in my_ingredients %}{{ i.displayName }}{% if not loop.last %}, {% endif %}{% endfor %}
+  · <a href="/">Start again</a>
+</p>
+
+{% if tip %}
+<div class="tip">
+  <b>Shopping tip:</b> {{ tip.item }} khareedein aur {{ tip.count }} nayi recipes unlock karein!
+  <div class="note">{{ tip.recipes | join(", ") }}</div>
+</div>
+{% endif %}
+
+{% if total == 0 %}
+  <p class="error">No recipe matched. Kuch aur cheezein add karein.</p>
+{% endif %}
+
+{% set titles = {
+  "abhi": ("Abhi Banayein", "100% - you have everything"),
+  "thora": ("Bas Thora Sa Baqi", "60 to 99%"),
+  "chahiye": ("Kuch Cheezein Chahiye", "below 60%")
+} %}
+
+{% for key in ["abhi", "thora", "chahiye"] %}
+  {% if groups[key] %}
+  <h2>{{ titles[key][0] }} <span class="note">({{ titles[key][1] }})</span></h2>
+  <div class="grid">
+    {# the last group can be very long, so we only show the 6 closest recipes #}
+    {% set shown = groups[key][:6] if key == "chahiye" else groups[key] %}
+    {% for r in shown %}
+    <div class="recipe-card">
+      <h3>{{ r.recipe.name }}</h3>
+      <span class="score {% if r.score == 100 %}full{% elif r.score >= 60 %}half{% else %}low{% endif %}">{{ r.score }}%</span>
+      <span class="note">{{ r.gotPoints }} of {{ r.totalPoints }} points</span>
+      {% if r.missing %}<p class="missing">Needs: {{ r.missing | join(", ") }}</p>{% else %}<p class="have">You have everything</p>{% endif %}
+      <a class="button small" href="/recipe/{{ r.recipe.slug }}?{{ query }}">View recipe</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% if groups[key] | length > shown | length %}<p class="note">+ {{ groups[key] | length - shown | length }} more recipes need more ingredients.</p>{% endif %}
+  {% endif %}
+{% endfor %}
+
+{% endblock %}

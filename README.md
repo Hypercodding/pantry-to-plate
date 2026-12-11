@@ -1,197 +1,112 @@
 # Pantry to Plate
 
-Tell the app what's in your kitchen (fridge photo or typed text). It shows the recipes you can cook right now, sorted by our own scoring algorithm, and tells you the **one thing to buy** that unlocks the most new recipes.
+Type what's in your kitchen (or upload a fridge photo). The app shows which recipes you can cook right now, and which **one item to buy** to unlock the most new recipes.
 
-**BS CS 5th Semester Project** · AI + Database + Algorithm
+**BS CS 5th Semester Project:** AI + Database + Algorithm
 
-| Part | What we used | Where in the code |
+| Part | What it does | File |
 | --- | --- | --- |
-| **AI** | Google Gemini API: reads fridge photos and messy text, answers cooking questions | `app/ai.py` |
-| **Database** | MongoDB, 5 collections, with validation rules and indexes | `app/db.py`, `setup_db.py`, `seed.py` |
-| **Algorithm** | Our own: 3/2/1 points scoring, sorting into 3 groups, greedy shopping tip | `app/algorithm.py` |
-| Backend | Python **FastAPI** | `main.py`, `app/routers/` |
-| Frontend | HTML, CSS, JavaScript (no framework) | `public/` |
+| **AI** | Reads a fridge photo or messy text ("2 anday, thore chawal") and makes a clean list | `ai.py` |
+| **Database** | MongoDB with 3 collections: users, ingredients, recipes | `database.py`, `setup_db.py` |
+| **Algorithm** | Our own: scores every recipe with 3/2/1 points, sorts into 3 groups, finds the best item to buy (greedy) | `algorithm.py` |
 
-> Important for the viva: the AI only *understands the input* and *answers questions*. Which recipes to show, and in which order, is decided by **our own algorithm** in `app/algorithm.py`.
+> **Viva tip:** the AI only *reads* what the user has. *Which recipes to show and in what order* is decided by our own algorithm, not by AI.
 
 ---
 
-## 1. Run it on your laptop
+## How to run it
 
-### What you need
-- Python 3.10 or newer
-- MongoDB: either install [MongoDB Community Server](https://www.mongodb.com/try/download/community) on your laptop, or make a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas)
-- (Optional) a free Gemini API key from <https://aistudio.google.com/apikey>
-
-### Steps
+You need **Python 3.10+** and **MongoDB** (install MongoDB Community Server, or use a free MongoDB Atlas cluster).
 
 ```bash
-# 1. Go into the project folder and make a virtual environment
-cd pantry-to-plate
-python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # Mac / Linux
-
-# 2. Install the packages
 pip install -r requirements.txt
-
-# 3. Make your settings file
-copy .env.example .env         # Windows   (Mac/Linux: cp .env.example .env)
-#    then open .env and set MONGODB_URI (and GEMINI_API_KEY if you have one)
-
-# 4. Create the collections + indexes, then add sample data
-python setup_db.py
-python seed.py
-
-# 5. Start the website
+copy .env.example .env        # Mac/Linux: cp .env.example .env   (then edit .env)
+python setup_db.py            # creates indexes, admin user, 64 ingredients, 85 recipes
 uvicorn main:app --reload
 ```
 
-Open **http://localhost:8000** in your browser.
-FastAPI also makes automatic API docs at **http://localhost:8000/docs** (nice to show in the viva).
+Open **http://localhost:8000**
 
-### Ready-made logins (created by `seed.py`)
-| Who | Email | Password |
+| Login | Email | Password |
 | --- | --- | --- |
 | Admin | admin@pantrytoplate.test | admin12345 |
-| Demo user | ali@example.com | ali12345 |
+| Normal user | ali@example.com | ali12345 |
 
-The admin panel is at **http://localhost:8000/admin/**.
+The admin pages are at **http://localhost:8000/admin**
 
-### Quick demo without MongoDB
-If MongoDB isn't installed yet, `python demo_server.py` runs the whole app on a fake in-memory database (mongomock) with the same sample data. Everything resets when you stop it. Use the real MongoDB for the final project.
-
-### Without a Gemini key
-The app still works: typed ingredients are split and matched without AI, and the Kitchen Wizard answers a few common swaps (soy sauce, tomato, yogurt, onion, oil). Photo upload needs the key.
+**Gemini key (optional):** get a free key at https://aistudio.google.com/apikey and put it in `.env` as `GEMINI_API_KEY`. Without it, typing ingredients still works, but photo upload does not.
 
 ---
 
-## 2. Try the demo story (Ali, 9 pm in the hostel)
-
-1. Click **Type ingredients** and type: `2 anday, thore chawal, aadha pyaaz, tel aur namak`
-2. On **Confirm**, see anda → egg, chawal → rice (the synonyms come from the database).
-3. **Results**: Egg Fried Rice and Anda Fry are 100%, Omelette is 75%, Chicken Biryani is 45%. The gold box says **"Tomato khareedein aur 4 nayi recipes unlock karein!"**
-4. Open **Egg Fried Rice**, ask the wizard *"Soy sauce nahi hai, kya use karoon?"*
-5. Press **Maine yeh banaya**: the login popup appears (guests can't save). Sign up, rate it 5 stars.
-6. Open **My Kitchen** to see the history and "Because you loved…" suggestions.
-7. Type a word the app doesn't know (e.g. `saunf`), then log in as admin: it shows up under **Words we didn't know**. Add it as an ingredient.
-
----
-
-## 3. Folder structure
+## Files
 
 ```
-pantry-to-plate/
-├── main.py              FastAPI app: routes, error handling, serves the website
-├── setup_db.py          creates the 5 collections, validation rules, indexes
-├── seed.py              fresh start: 2 users + everything in app/data.py
-├── load_data.py         adds new items from app/data.py to a live database (no deletes)
-├── demo_server.py       runs the app with a fake in-memory MongoDB (no install)
-├── requirements.txt
-├── .env.example         copy to .env and fill in
-├── app/
-│   ├── data.py          64 Pakistani ingredients (+ Urdu names) and 85 recipes
-│   ├── algorithm.py     OUR ALGORITHM: clean words, score, group, greedy tip
-│   ├── ai.py            Gemini: read photo/text, Kitchen Wizard answers
-│   ├── auth.py          bcrypt passwords, JWT login tokens, admin check
-│   ├── db.py            MongoDB connection
-│   ├── errors.py        one simple error type
-│   └── routers/
-│       ├── auth.py      sign up, log in
-│       ├── pantry.py    read photo/text, match words to ingredients
-│       ├── recipes.py   search + score, recipe page, ask the wizard
-│       ├── me.py        favourites, "Maine yeh banaya", My Kitchen
-│       └── admin.py     dashboard, ingredients, synonyms, recipes, unknown words
-├── public/              the website
-│   ├── index.html, add.html, confirm.html, results.html, recipe.html, kitchen.html
-│   ├── admin/           index.html, recipe.html, ingredients.html
-│   ├── css/style.css    the "soft & magical" design
-│   ├── js/              one small script per page + app.js (shared)
-│   └── img/             wizard logo
-└── tests/               pytest tests (algorithm + every API route)
+main.py           all user pages: home, confirm, results, recipe, favourites, login, sign up
+admin.py          admin pages: recipe list, add/edit recipe, ingredients & synonyms
+algorithm.py      OUR ALGORITHM (scoring, groups, greedy shopping tip)
+ai.py             AI: Gemini reads the photo / text
+database.py       MongoDB connection + password hashing
+web.py            small helpers to show pages
+setup_db.py       fills the database (safe to run again)
+data.py           64 Pakistani ingredients and 85 recipes
+templates/        the HTML pages (Jinja2)
+static/           style.css and the logo
+tests/            tests for the algorithm (python -m pytest)
 ```
 
 ---
 
-## 4. How the algorithm works
+## How the app works (user flow)
 
-Every ingredient in a recipe has points: **3** = main (egg, rice, chicken), **2** = helper (onion, tomato), **1** = small (salt, oil, masala). Optional items (like soy sauce) are not counted.
+1. **Home:** the user types ingredients or uploads a photo.
+2. **AI** (`ai.py`) turns it into words: `["anda", "chawal", "pyaaz"]`.
+3. **Database:** each word is matched to a real ingredient using its name or **synonyms** (`anda` → Egg).
+4. **Confirm page:** the user unticks anything wrong.
+5. **Algorithm** (`algorithm.py`) scores every recipe and makes 3 groups plus the shopping tip.
+6. **Recipe page:** ✓ for ingredients the user has, ✗ for missing ones, then the steps.
+7. Logged-in users can **save favourites**. Guests can search, but saving asks them to log in.
+
+## The algorithm
+
+Every ingredient in a recipe has points:
+
+- **3** = main item (egg, rice, chicken)
+- **2** = helper (onion, tomato)
+- **1** = small item (salt, oil, masala)
+
+Optional items aren't counted.
 
 ```
 Score = (points of ingredients the user has ÷ total points of the recipe) × 100
 ```
 
-- **100%** → *Abhi Banayein*
-- **60–99%** → *Bas Thora Sa Baqi* (the 60 can be changed: `ALMOST_THERE` in `app/algorithm.py`)
-- **below 60%** → *Kuch Cheezein Chahiye*
-
-**Greedy shopping tip:** for every recipe missing exactly one item, count that item. The item with the highest count completes the most recipes, so we suggest it. It's called greedy because it picks the best-looking choice right now, without trying every combination.
-
----
-
-## 5. Database (MongoDB)
-
-Database `pantry_to_plate`, 5 collections (the full design is in the separate MongoDB design document):
-
-| Collection | Stores |
+| Score | Group |
 | --- | --- |
-| `users` | name, email (unique), bcrypt password hash, role (user/admin), favourites (array of recipe ids) |
-| `ingredients` | standard name (unique), display name, Urdu name, category, **synonyms** array |
-| `recipes` | name, slug, time, steps, **ingredients array with points**, totalPoints, ratings, published |
-| `cookingHistory` | userId, recipeId, recipe name, rating, date |
-| `unknownWords` | words users typed that matched nothing, how many times, status |
+| 100% | Abhi Banayein |
+| 60–99% | Bas Thora Sa Baqi |
+| below 60% | Kuch Cheezein Chahiye |
 
----
+**Greedy shopping tip:** for every recipe missing exactly **one** item, count that item. The item with the highest count completes the most recipes, so we suggest buying it. It's called *greedy* because it picks the best choice right now without trying every combination.
 
-## 6. API list
+Example (from the proposal): Ali has egg, rice, onion, oil and salt.
+- Egg Fried Rice = 10/10 = **100%**
+- Omelette = 6/8 = **75%**
+- Chicken Biryani = 5/11 = **45%**
+- Tip: *"Tomato khareedein aur 4 nayi recipes unlock karein!"*
 
-| Method | Path | Who |
-| --- | --- | --- |
-| POST | `/api/auth/signup`, `/api/auth/login` | everyone |
-| GET | `/api/auth/me` | logged in |
-| GET | `/api/pantry/status` | everyone |
-| POST | `/api/pantry/read` (photo and/or text) | everyone |
-| POST | `/api/pantry/match` | everyone |
-| POST | `/api/recipes/search` | everyone |
-| GET | `/api/recipes/{slug}` | everyone |
-| POST | `/api/recipes/{slug}/ask` | everyone |
-| GET | `/api/me/kitchen` | logged in |
-| POST / DELETE | `/api/me/favourites` | logged in |
-| POST | `/api/me/cooked` | logged in |
-| GET | `/api/admin/stats` | admin |
-| GET / POST / PUT / DELETE | `/api/admin/ingredients…` (+ `/synonyms`) | admin |
-| GET / POST / PUT / PATCH / DELETE | `/api/admin/recipes…` | admin |
-| GET / PATCH | `/api/admin/unknown-words` | admin |
+## Database (MongoDB)
 
----
-
-## 7. Tests
-
-```bash
-pytest
-```
-22 tests: the algorithm (scores from the proposal, groups, greedy tip) and every API route (sign up, matching, search, favourites, cooking history, admin). They use mongomock, so no MongoDB server is needed. Note: mongomock does not check MongoDB's `$jsonSchema` rules; a real MongoDB does.
-
-## 8. Hosting on Railway
-
-The app runs on [Railway](https://railway.com) with two services in one project:
-- **MongoDB** (Railway's Mongo database)
-- **pantry-to-plate** (this repo; deploys automatically on every push to `main`)
-
-`railway.json` tells Railway how to start the app: it runs `setup_db.py`, then `seed.py --if-empty` (fills an empty database), then `load_data.py` (adds any new ingredients/recipes from `app/data.py` without deleting anything), then starts uvicorn.
-
-**Adding recipes in bulk:** add them to `app/data.py` and push. On the next deploy, `load_data.py` inserts only the new ones. Recipes edited in the admin panel are never overwritten.
-
-Variables on the app service:
-
-| Variable | Value |
+| Collection | Fields |
 | --- | --- |
-| `MONGODB_URI` | `${{MongoDB.MONGO_URL}}` (Railway fills it in) |
-| `DB_NAME` | `pantry_to_plate` |
-| `JWT_SECRET` | a long random secret |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | the admin login made on first start |
-| `GEMINI_API_KEY` | your Gemini key (optional; turns on photo reading and the wizard) |
+| `users` | name, email (unique), passwordHash, role (user/admin), **favourites** (list of recipe ids) |
+| `ingredients` | name (unique), displayName, urduName, category, **synonyms** (list of other names) |
+| `recipes` | name, slug (unique), description, imageUrl, timeMinutes, mealType, steps, **ingredients** (list of {ingredientId, name, points, isOptional}), totalPoints, isPublished |
 
-## 9. Things to fill in
-- `[UNIVERSITY NAME]` in the footer: `public/js/app.js`, function `renderFooter`
-- Recipe photos: add an image link in the admin recipe form (otherwise a soft bowl icon is shown)
+**Why only 3 collections?** In MongoDB, small lists that belong to one thing are stored *inside* it:
+- favourites live inside the user
+- synonyms live inside the ingredient
+- the ingredient list with points lives inside the recipe
+
+## Hosting (Railway)
+
+`railway.json` runs `python setup_db.py`, then starts the app. Set these variables on Railway: `MONGODB_URI`, `DB_NAME`, `SECRET_KEY`, `GEMINI_API_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.

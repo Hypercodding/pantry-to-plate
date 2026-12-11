@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+
+<p><a href="/admin">&larr; All recipes</a></p>
+<h1>Admin: Ingredients &amp; synonyms</h1>
+<p class="note">A synonym is another name people type for the same thing. Example: "anda" means Egg.</p>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<form class="card" action="/admin/ingredients/add" method="post">
+  <h2>Add ingredient</h2>
+  <div class="row">
+    <div><label for="n">English name</label><input id="n" name="name" placeholder="e.g. fennel" required></div>
+    <div><label for="u">Urdu name</label><input id="u" name="urduName" placeholder="e.g. saunf"></div>
+    <div><label for="c">Category</label>
+      <select id="c" name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></div>
+  </div>
+  <label for="s">Other names (comma separated)</label>
+  <input id="s" name="synonyms" placeholder="e.g. sonf, fennel seeds">
+  <p><button class="button gold" type="submit">Add ingredient</button></p>
+</form>
+
+<form class="card" action="/admin/synonym/add" method="post">
+  <h2>Add a synonym</h2>
+  <div class="row">
+    <div><label for="i">Ingredient</label>
+      <select id="i" name="ingredient_id">{% for ing in ingredients %}<option value="{{ ing._id }}">{{ ing.displayName }}</option>{% endfor %}</select></div>
+    <div><label for="w">New word</label><input id="w" name="word" placeholder="e.g. ande" required></div>
+  </div>
+  <p><button class="button" type="submit">Add synonym</button></p>
+</form>
+
+<table>
+  <tr><th>Ingredient</th><th>Category</th><th>Synonyms (click × to remove)</th></tr>
+  {% for ing in ingredients %}
+  <tr>
+    <td><b>{{ ing.displayName }}</b></td>
+    <td>{{ ing.category }}</td>
+    <td>
+      {% for s in ing.synonyms %}
+      <form class="inline" action="/admin/synonym/remove" method="post">
+        <input type="hidden" name="ingredient_id" value="{{ ing._id }}">
+        <input type="hidden" name="word" value="{{ s }}">
+        {{ s }} <button class="button small light" type="submit" aria-label="Remove {{ s }}">×</button>
+      </form>
+      {% endfor %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% endblock %}

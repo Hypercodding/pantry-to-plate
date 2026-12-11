@@ -1,128 +1,55 @@
 # setup_db.py
-# Run once:  python setup_db.py
-# Creates the 5 collections with validation rules and indexes.
-# Safe to run again: existing collections just get their rules updated.
+# Run once before starting the app:  python setup_db.py
+# 1. Makes the indexes (fast search + no duplicate emails/names)
+# 2. Adds the admin and a demo user
+# 3. Adds the ingredients and recipes from data.py
+# Safe to run again: it only adds what is missing and never deletes anything.
 
-from app.db import get_db
+import os
 
-VALIDATORS = {
-    "users": {
-        "bsonType": "object",
-        "required": ["name", "email", "passwordHash", "role", "favourites", "createdAt", "updatedAt"],
-        "properties": {
-            "name": {"bsonType": "string", "minLength": 2, "maxLength": 50},
-            "email": {"bsonType": "string"},
-            "passwordHash": {"bsonType": "string"},
-            "role": {"enum": ["user", "admin"]},
-            "favourites": {"bsonType": "array", "items": {"bsonType": "objectId"}},
-            "createdAt": {"bsonType": "date"},
-            "updatedAt": {"bsonType": "date"},
-            "lastLoginAt": {"bsonType": "date"},
-        },
-    },
-    "ingredients": {
-        "bsonType": "object",
-        "required": ["name", "displayName", "category", "synonyms", "isActive", "createdAt", "updatedAt"],
-        "properties": {
-            "name": {"bsonType": "string"},
-            "displayName": {"bsonType": "string"},
-            "urduName": {"bsonType": "string"},
-            "category": {"enum": ["grain", "protein", "vegetable", "dairy", "spice", "oil", "fruit", "other"]},
-            "synonyms": {"bsonType": "array", "items": {"bsonType": "string"}},
-            "isActive": {"bsonType": "bool"},
-            "createdAt": {"bsonType": "date"},
-            "updatedAt": {"bsonType": "date"},
-        },
-    },
-    "recipes": {
-        "bsonType": "object",
-        "required": ["name", "slug", "timeMinutes", "steps", "ingredients", "totalPoints",
-                     "ratingTotal", "ratingCount", "isPublished", "createdBy", "createdAt", "updatedAt"],
-        "properties": {
-            "name": {"bsonType": "string", "minLength": 2, "maxLength": 80},
-            "slug": {"bsonType": "string"},
-            "description": {"bsonType": "string"},
-            "imageUrl": {"bsonType": "string"},
-            "timeMinutes": {"bsonType": "int", "minimum": 1},
-            "mealType": {"enum": ["breakfast", "lunch", "dinner", "snack"]},
-            "steps": {"bsonType": "array", "minItems": 1, "items": {"bsonType": "string"}},
-            "ingredients": {
-                "bsonType": "array",
-                "minItems": 1,
-                "items": {
-                    "bsonType": "object",
-                    "required": ["ingredientId", "name", "points", "isOptional"],
-                    "properties": {
-                        "ingredientId": {"bsonType": "objectId"},
-                        "name": {"bsonType": "string"},
-                        "points": {"enum": [1, 2, 3]},
-                        "isOptional": {"bsonType": "bool"},
-                    },
-                },
-            },
-            "totalPoints": {"bsonType": "int", "minimum": 1},
-            "ratingTotal": {"bsonType": "int", "minimum": 0},
-            "ratingCount": {"bsonType": "int", "minimum": 0},
-            "isPublished": {"bsonType": "bool"},
-            "createdBy": {"bsonType": "objectId"},
-            "createdAt": {"bsonType": "date"},
-            "updatedAt": {"bsonType": "date"},
-        },
-    },
-    "cookingHistory": {
-        "bsonType": "object",
-        "required": ["userId", "recipeId", "recipeName", "cookedAt"],
-        "properties": {
-            "userId": {"bsonType": "objectId"},
-            "recipeId": {"bsonType": "objectId"},
-            "recipeName": {"bsonType": "string"},
-            "rating": {"bsonType": ["int", "null"], "minimum": 1, "maximum": 5},
-            "cookedAt": {"bsonType": "date"},
-        },
-    },
-    "unknownWords": {
-        "bsonType": "object",
-        "required": ["word", "timesSeen", "status", "firstSeenAt", "lastSeenAt"],
-        "properties": {
-            "word": {"bsonType": "string"},
-            "timesSeen": {"bsonType": "int", "minimum": 1},
-            "status": {"enum": ["new", "added", "ignored"]},
-            "firstSeenAt": {"bsonType": "date"},
-            "lastSeenAt": {"bsonType": "date"},
-        },
-    },
-}
+from algorithm import calc_total_points, slugify
+from data import INGREDIENTS, RECIPES
+from database import db, hash_password
 
-# (collection, index keys, unique?)  - same as the database design doc
-INDEXES = [
-    ("users", [("email", 1)], True),
-    ("ingredients", [("name", 1)], True),
-    ("ingredients", [("synonyms", 1)], False),
-    ("recipes", [("slug", 1)], True),
-    ("recipes", [("ingredients.ingredientId", 1)], False),
-    ("recipes", [("isPublished", 1), ("name", 1)], False),
-    ("cookingHistory", [("userId", 1), ("cookedAt", -1)], False),
-    ("cookingHistory", [("recipeId", 1)], False),
-    ("unknownWords", [("word", 1)], True),
-    ("unknownWords", [("status", 1), ("timesSeen", -1)], False),
-]
+# 1. Indexes
+db.users.create_index("email", unique=True)
+db.ingredients.create_index("name", unique=True)
+db.ingredients.create_index("synonyms")
+db.recipes.create_index("slug", unique=True)
+db.recipes.create_index("ingredients.ingredientId")
 
+# 2. Users
+admin_email = os.getenv("ADMIN_EMAIL", "admin@pantrytoplate.test")
+if not db.users.find_one({"email": admin_email}):
+    db.users.insert_one({"name": "Admin", "email": admin_email, "role": "admin", "favourites": [],
+                         "passwordHash": hash_password(os.getenv("ADMIN_PASSWORD", "admin12345"))})
+if not db.users.find_one({"email": "ali@example.com"}):
+    db.users.insert_one({"name": "Ali", "email": "ali@example.com", "role": "user", "favourites": [],
+                         "passwordHash": hash_password("ali12345")})
 
-def setup(db):
-    existing = db.list_collection_names()
-    for name, schema in VALIDATORS.items():
-        validator = {"$jsonSchema": schema}
-        if name in existing:
-            db.command("collMod", name, validator=validator)
-            print("Updated rules for", name)
-        else:
-            db.create_collection(name, validator=validator)
-            print("Created collection", name)
+# 3. Ingredients (only new ones)
+new_ingredients = 0
+for name, display_name, urdu_name, category, synonyms in INGREDIENTS:
+    if not db.ingredients.find_one({"name": name}):
+        db.ingredients.insert_one({"name": name, "displayName": display_name, "urduName": urdu_name,
+                                   "category": category, "synonyms": synonyms})
+        new_ingredients += 1
 
-    for collection, keys, unique in INDEXES:
-        db[collection].create_index(keys, unique=unique)
-    print("Indexes ready. Database setup finished.")
+# 4. Recipes (only new ones). Each ingredient points to the ingredient's _id.
+new_recipes = 0
+for name, minutes, meal, description, items, steps in RECIPES:
+    if db.recipes.find_one({"slug": slugify(name)}):
+        continue
+    ingredients = []
+    for item in items:
+        ing = db.ingredients.find_one({"name": item[0]})
+        ingredients.append({"ingredientId": ing["_id"], "name": ing["displayName"],
+                            "points": item[1], "isOptional": len(item) > 2})
+    db.recipes.insert_one({
+        "name": name, "slug": slugify(name), "description": description, "imageUrl": "",
+        "timeMinutes": minutes, "mealType": meal, "steps": steps, "ingredients": ingredients,
+        "totalPoints": calc_total_points(ingredients), "isPublished": True,
+    })
+    new_recipes += 1
 
-
-if __name__ == "__main__":
-    setup(get_db())
+print(f"Database ready. Added {new_ingredients} ingredients and {new_recipes} recipes.")

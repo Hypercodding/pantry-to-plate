@@ -1,0 +1,66 @@
+/* Pantry to Plate - simple style. Colours from the wizard logo. */
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #F6F6FB;
+  color: #1B1F4B;
+  line-height: 1.5;
+}
+
+a { color: #1E2A78; }
+
+.container { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+
+/* Header */
+header { background: #1E2A78; color: white; }
+header .container { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+.logo { display: flex; align-items: center; gap: 10px; color: white; text-decoration: none; font-size: 22px; font-weight: bold; }
+.logo img { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #F5C542; background: white; }
+nav a { color: white; text-decoration: none; margin-left: 16px; }
+nav a:hover { color: #F5C542; }
+
+main { padding: 30px 0 50px; }
+h1 { margin-top: 0; }
+
+/* Boxes and buttons */
+.card { background: white; border: 1px solid #E3E4F2; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.button { display: inline-block; background: #1E2A78; color: white; border: none; border-radius: 8px; padding: 10px 20px; font-size: 16px; cursor: pointer; text-decoration: none; }
+.button:hover { background: #16205E; }
+.button.gold { background: #F5C542; color: #1E2A78; }
+.button.light { background: #E9EAF6; color: #1E2A78; }
+.button.small { padding: 6px 12px; font-size: 14px; }
+.button.red { background: #B3361B; }
+
+input, textarea, select { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; border: 1px solid #C9CBE3; border-radius: 8px; font-family: inherit; }
+label { display: block; font-weight: bold; margin: 12px 0 4px; }
+
+.error { background: #FDECE7; color: #8A2A14; padding: 10px 14px; border-radius: 8px; }
+.note { color: #555A84; font-size: 14px; }
+
+/* Home */
+.hero { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.hero img { width: 220px; }
+.hero div { flex: 1; min-width: 260px; }
+
+/* Results */
+.tip { background: #FFF6D8; border: 2px solid #F5C542; border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.recipe-card { background: white; border: 1px solid #E3E4F2; border-radius: 12px; padding: 16px; }
+.recipe-card h3 { margin: 0 0 6px; }
+.score { display: inline-block; font-weight: bold; padding: 3px 10px; border-radius: 20px; }
+.score.full { background: #0F766E; color: white; }
+.score.half { background: #F5C542; color: #1E2A78; }
+.score.low { background: #E4E6FA; color: #1E2A78; }
+.missing { color: #B3361B; font-size: 14px; }
+
+/* Lists and tables */
+ul.checklist { list-style: none; padding: 0; }
+ul.checklist li { padding: 8px 0; border-bottom: 1px solid #EEE; }
+.have { color: #0F766E; font-weight: bold; }
+.need { color: #B3361B; font-weight: bold; }
+table { width: 100%; border-collapse: collapse; background: white; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #EEE; vertical-align: top; }
+.inline { display: inline; }
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }

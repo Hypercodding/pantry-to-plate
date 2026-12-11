@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Admin: Recipes</h1>
+<p>
+  <a class="button gold" href="/admin/recipe/new">+ Add recipe</a>
+  <a class="button light" href="/admin/ingredients">Ingredients &amp; synonyms</a>
+</p>
+
+<table>
+  <tr><th>Recipe</th><th>Ingredients</th><th>Total points</th><th>Shown?</th><th>Actions</th></tr>
+  {% for r in recipes %}
+  <tr>
+    <td><b>{{ r.name }}</b></td>
+    <td>{{ r.ingredients | length }}</td>
+    <td>{{ r.totalPoints }}</td>
+    <td>
+      <form class="inline" action="/admin/recipe/{{ r._id }}/publish" method="post">
+        <button class="button small light" type="submit">{% if r.isPublished %}Yes (hide){% else %}No (show){% endif %}</button>
+      </form>
+    </td>
+    <td>
+      <a class="button small" href="/admin/recipe/{{ r._id }}">Edit</a>
+      <form class="inline" action="/admin/recipe/{{ r._id }}/delete" method="post" onsubmit="return confirm('Delete this recipe?')">
+        <button class="button small red" type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% endblock %}
