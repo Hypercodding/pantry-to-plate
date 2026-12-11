@@ -1,5 +1,8 @@
 # Tests for our algorithm.  Run:  python -m pytest
-from algorithm import calc_total_points, clean_words, group_results, score_recipe, shopping_tip
+import random
+
+from algorithm import (build_lookup, calc_total_points, clean_words, group_results, merge_sort,
+                       normalize, score_recipe, shopping_tip)
 from data import INGREDIENTS, RECIPES
 
 
@@ -44,3 +47,22 @@ def test_data_file():
     for r in RECIPES:
         for item in r[4]:
             assert item[0] in names and item[1] in (1, 2, 3)
+
+
+def test_hash_map_lookup():
+    egg = {"name": "egg", "synonyms": ["anda", "anday", "eggs"]}
+    rice = {"name": "rice", "synonyms": ["chawal"]}
+    lookup = build_lookup([egg, rice])
+    matched, unknown = normalize(["Anda", "EGG", "Eggs", "chawal", "saunf"], lookup)
+    assert [m["ingredient"]["name"] for m in matched] == ["egg", "rice"]   # egg only once
+    assert unknown == ["saunf"]
+
+
+def test_merge_sort():
+    scored, _ = group_results([BIRYANI, OMELETTE, EGG_FRIED_RICE], ALI_HAS)
+    assert [r["score"] for r in scored] == [100, 75, 45]
+    # Same result as Python's own sort, on 200 random recipes
+    rows = [{"score": random.randint(0, 100), "missing": ["x"] * random.randint(0, 4),
+             "recipe": {"name": "R%d" % i}} for i in range(200)]
+    expected = sorted(rows, key=lambda r: (-r["score"], len(r["missing"]), r["recipe"]["name"]))
+    assert merge_sort(rows) == expected

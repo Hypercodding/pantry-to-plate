@@ -17,7 +17,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 import admin
 from ai import read_ingredients
-from algorithm import group_results, shopping_tip
+from algorithm import build_lookup, group_results, normalize, shopping_tip
 from database import check_password, db, hash_password, to_id
 from web import get_user, page, safe_link
 
@@ -28,20 +28,13 @@ app.include_router(admin.router)
 
 
 def match_words(words):
-    """DATABASE: turns words into real ingredients using names and synonyms.
-    'anda' -> Egg, 'chawal' -> Rice. Words we don't know are returned separately."""
+    """DATABASE + HASH MAP: turns words into real ingredients.
+    MongoDB brings the ingredients whose name or synonym matches; then our hash map
+    (algorithm.py) turns 'anda' -> Egg, 'chawal' -> Rice. Unknown words come back separately."""
+    words = [w.lower().strip() for w in words]
     found = list(db.ingredients.find({"$or": [{"name": {"$in": words}}, {"synonyms": {"$in": words}}]}))
-    matched, unknown = [], []
-    for word in words:
-        ingredient = None
-        for ing in found:
-            if ing["name"] == word or word in ing["synonyms"]:
-                ingredient = ing
-        if ingredient is None:
-            unknown.append(word)
-        elif ingredient not in [m["ingredient"] for m in matched]:
-            matched.append({"word": word, "ingredient": ingredient})
-    return matched, unknown
+    lookup = build_lookup(found)
+    return normalize(words, lookup)
 
 
 # ---------------- Step 1: Home (type or upload a photo) ----------------

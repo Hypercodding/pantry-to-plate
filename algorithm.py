@@ -1,9 +1,10 @@
 # algorithm.py
-# Our own algorithm. MongoDB only stores the data; all decisions are made here:
-#   1. clean_words()    -> turns "2 anday, thore chawal" into ["anday", "chawal"]
-#   2. score_recipe()   -> gives each recipe a score out of 100 using 3/2/1 points
-#   3. group_results()  -> sorts recipes and puts them in the 3 groups
-#   4. shopping_tip()   -> GREEDY: which ONE item completes the most recipes
+# Our own algorithms. MongoDB only stores the data; all decisions are made here:
+#   1. HASH MAP LOOKUP  build_lookup() + normalize()  -> "anda", "Eggs", "EGG" all become egg
+#   2. WEIGHTED SCORING score_recipe()                -> score out of 100 using 3/2/1 points
+#   3. MERGE SORT       merge_sort()                  -> highest scoring recipes first
+#   4. GREEDY           shopping_tip()                -> which ONE item completes the most recipes
+# Helpers: clean_words() cleans typed text, group_results() puts recipes in the 3 groups.
 # Nothing in this file talks to the database, so it is easy to test.
 
 import re
@@ -41,6 +42,33 @@ def clean_words(text):
     return words
 
 
+# ---------------- 1. HASH MAP LOOKUP (string normalization) ----------------
+
+def build_lookup(ingredients):
+    """Makes a dictionary (hash map): every name and synonym -> its ingredient.
+    {"egg": Egg, "anda": Egg, "anday": Egg, "eggs": Egg, "chawal": Rice, ...}"""
+    lookup = {}
+    for ingredient in ingredients:
+        lookup[ingredient["name"]] = ingredient
+        for word in ingredient.get("synonyms", []):
+            lookup[word] = ingredient
+    return lookup
+
+
+def normalize(words, lookup):
+    """Turns each word into its standard ingredient with ONE dictionary lookup.
+    "Anda" and "EGG" are lowercased first, so both find "egg".
+    Returns (matched, unknown)."""
+    matched, unknown = [], []
+    for word in words:
+        ingredient = lookup.get(word.lower().strip())   # hash map lookup: very fast
+        if ingredient is None:
+            unknown.append(word)
+        elif ingredient not in [m["ingredient"] for m in matched]:
+            matched.append({"word": word, "ingredient": ingredient})
+    return matched, unknown
+
+
 def slugify(text):
     """'Egg Fried Rice' -> 'egg-fried-rice'"""
     text = re.sub(r"[^a-z0-9\s-]", "", str(text or "").lower().strip())
@@ -52,6 +80,8 @@ def calc_total_points(ingredients):
     """Adds up the points of all ingredients that are NOT optional."""
     return sum(int(item["points"]) for item in ingredients if not item.get("isOptional"))
 
+
+# ---------------- 2. WEIGHTED SCORING ----------------
 
 def score_recipe(recipe, have_ids):
     """Score = (points the user has / total points of the recipe) x 100
@@ -82,6 +112,44 @@ def group_for(score):
     return "chahiye"       # Kuch Cheezein Chahiye
 
 
+# ---------------- 3. MERGE SORT ----------------
+
+def comes_first(a, b):
+    """True if recipe a should be shown before recipe b:
+    higher score first; if equal, fewer missing items first; then A to Z by name."""
+    if a["score"] != b["score"]:
+        return a["score"] > b["score"]
+    if len(a["missing"]) != len(b["missing"]):
+        return len(a["missing"]) < len(b["missing"])
+    return a["recipe"]["name"] <= b["recipe"]["name"]
+
+
+def merge_sort(items):
+    """Divide and conquer: split the list in half, sort each half, then merge."""
+    if len(items) <= 1:
+        return items                       # 0 or 1 item is already sorted
+    middle = len(items) // 2
+    left = merge_sort(items[:middle])      # sort the left half
+    right = merge_sort(items[middle:])     # sort the right half
+    return merge(left, right)
+
+
+def merge(left, right):
+    """Joins two sorted lists into one sorted list."""
+    result = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if comes_first(left[i], right[j]):
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    result.extend(left[i:])                # whatever is left over is already sorted
+    result.extend(right[j:])
+    return result
+
+
 def group_results(recipes, have_ids):
     """Scores every recipe, drops 0%, sorts best first and splits into 3 groups."""
     scored = []
@@ -91,14 +159,15 @@ def group_results(recipes, have_ids):
             result["recipe"] = recipe
             scored.append(result)
 
-    # Highest score first; if equal, fewer missing items first; then by name
-    scored.sort(key=lambda r: (-r["score"], len(r["missing"]), r["recipe"]["name"]))
+    scored = merge_sort(scored)   # MERGE SORT: highest score first
 
     groups = {"abhi": [], "thora": [], "chahiye": []}
     for r in scored:
         groups[group_for(r["score"])].append(r)
     return scored, groups
 
+
+# ---------------- 4. GREEDY ----------------
 
 def shopping_tip(scored):
     """GREEDY shopping tip.
